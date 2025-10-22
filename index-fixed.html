@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Manajemen Keuangan Pribadi - Fixed Version</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-form">
+                <div class="logo">
+                    <i class="fas fa-wallet"></i>
+                    <h1>KeuanganKu</h1>
+                </div>
+                <h2>Selamat Datang Kembali</h2>
+                <p>Kelola keuangan pribadi Anda dengan mudah</p>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Kata Sandi</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Masuk</button>
+                </form>
+                
+                <div class="form-links">
+                    <a href="#" onclick="showForgotPassword()">Lupa Kata Sandi?</a>
+                    <a href="#" onclick="showRegister()">Buat Akun Baru</a>
+                </div>
+            </div>
+            
+            <div class="login-illustration">
+                <div class="illustration-content">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Kelola Keuangan dengan Mudah</h3>
+                    <p>Pantau pemasukan, pengeluaran, dan capai tujuan keuangan Anda</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerPage" class="page">
+        <div class="register-container">
+            <div class="register-form">
+                <div class="logo">
+                    <i class="fas fa-wallet"></i>
+                    <h1>KeuanganKu</h1>
+                </div>
+                <h2>Buat Akun Baru</h2>
+                <p>Mulai kelola keuangan Anda hari ini</p>
+                
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="regName">Nama Lengkap</label>
+                        <input type="text" id="regName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email</label>
+                        <input type="email" id="regEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">Kata Sandi</label>
+                        <input type="password" id="regPassword" name="password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Konfirmasi Kata Sandi</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Daftar</button>
+                </form>
+                
+                <div class="form-links">
+                    <a href="#" onclick="showLogin()">Sudah punya akun? Masuk</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardPage" class="page">
+        <div class="dashboard-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="logo">
+                        <i class="fas fa-wallet"></i>
+                        <h2>KeuanganKu</h2>
+                    </div>
+                </div>
+                
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li><a href="#" onclick="showPage('dashboard')" class="nav-link active">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a></li>
+                        <li><a href="#" onclick="showPage('transactions')" class="nav-link">
+                            <i class="fas fa-exchange-alt"></i> Transaksi
+                        </a></li>
+                        <li><a href="#" onclick="showPage('reports')" class="nav-link">
+                            <i class="fas fa-chart-pie"></i> Laporan
+                        </a></li>
+                        <li><a href="#" onclick="showPage('goals')" class="nav-link">
+                            <i class="fas fa-bullseye"></i> Tujuan Keuangan
+                        </a></li>
+                        <li><a href="#" onclick="showPage('profile')" class="nav-link">
+                            <i class="fas fa-user"></i> Profil
+                        </a></li>
+                        <li><a href="#" onclick="showPage('settings')" class="nav-link">
+                            <i class="fas fa-cog"></i> Pengaturan
+                        </a></li>
+                        <li><a href="#" onclick="logout()" class="nav-link logout">
+                            <i class="fas fa-sign-out-alt"></i> Keluar
+                        </a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Top Bar -->
+                <header class="top-bar">
+                    <div class="top-bar-left">
+                        <h1 id="pageTitle">Dashboard</h1>
+                    </div>
+                    <div class="top-bar-right">
+                        <div class="notifications">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">3</span>
+                        </div>
+                        <div class="user-profile">
+                            <img src="assets/profil.jpeg" alt="Profile" class="profile-img">
+                            <span>Muhafiz Khairi</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Dashboard Content -->
+                <div id="dashboardContent" class="page-content active">
+                    <!-- Summary Cards -->
+                    <div class="summary-cards">
+                        <div class="card">
+                            <div class="card-icon income">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Total Pemasukan</h3>
+                                <p class="amount">Rp 15.000.000</p>
+                                <span class="change positive">+12% dari bulan lalu</span>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-icon expense">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Total Pengeluaran</h3>
+                                <p class="amount">Rp 8.500.000</p>
+                                <span class="change negative">-5% dari bulan lalu</span>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-icon balance">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3>Saldo Saat Ini</h3>
+                                <p class="amount">Rp 6.500.000</p>
+                                <span class="change positive">+8% dari bulan lalu</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-section">
+                        <div class="chart-card">
+                            <h3>Arus Kas Bulanan</h3>
+                            <div class="chart-container">
+                                <canvas id="cashFlowChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="recent-transactions">
+                        <div class="section-header">
+                            <h3>Transaksi Terbaru</h3>
+                            <a href="#" onclick="showPage('transactions')" class="view-all">Lihat Semua</a>
+                        </div>
+                        <div class="transactions-list">
+                            <div class="transaction-item">
+                                <div class="transaction-icon food">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <h4>Makan Siang</h4>
+                                    <p>Hari ini, 12:30</p>
+                                </div>
+                                <div class="transaction-amount expense">
+                                    -Rp 45.000
+                                </div>
+                            </div>
+                            
+                            <div class="transaction-item">
+                                <div class="transaction-icon income">
+                                    <i class="fas fa-briefcase"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <h4>Gaji Bulanan</h4>
+                                    <p>Kemarin, 09:00</p>
+                                </div>
+                                <div class="transaction-amount income">
+                                    +Rp 5.000.000
+                                </div>
+                            </div>
+                            
+                            <div class="transaction-item">
+                                <div class="transaction-icon transport">
+                                    <i class="fas fa-car"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <h4>Bensin</h4>
+                                    <p>2 hari lalu</p>
+                                </div>
+                                <div class="transaction-amount expense">
+                                    -Rp 150.000
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Content -->
+                <div id="transactionsContent" class="page-content">
+                    <div class="page-header">
+                        <h2>Transaksi</h2>
+                        <button class="btn-primary" onclick="openAddTransactionModal()">
+                            <i class="fas fa-plus"></i> Tambah Transaksi
+                        </button>
+                    </div>
+                    
+                    <div class="filters">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Cari transaksi...">
+                        </div>
+                        <select class="filter-select">
+                            <option value="">Semua Kategori</option>
+                            <option value="food">Makanan</option>
+                            <option value="transport">Transportasi</option>
+                            <option value="shopping">Belanja</option>
+                        </select>
+                        <input type="date" class="filter-date">
+                    </div>
+                    
+                    <div class="transactions-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Kategori</th>
+                                    <th>Deskripsi</th>
+                                    <th>Jumlah</th>
+                                    <th>Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>15 Jan 2024</td>
+                                    <td><span class="category-tag food">Makanan</span></td>
+                                    <td>Makan Siang</td>
+                                    <td class="amount expense">-Rp 45.000</td>
+                                    <td>
+                                        <button class="btn-icon" onclick="editTransaction(1)">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn-icon delete" onclick="deleteTransaction(1)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>14 Jan 2024</td>
+                                    <td><span class="category-tag income">Pemasukan</span></td>
+                                    <td>Gaji Bulanan</td>
+                                    <td class="amount income">+Rp 5.000.000</td>
+                                    <td>
+                                        <button class="btn-icon" onclick="editTransaction(2)">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn-icon delete" onclick="deleteTransaction(2)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Content -->
+                <div id="reportsContent" class="page-content">
+                    <div class="page-header">
+                        <h2>Laporan Keuangan</h2>
+                        <button class="btn-primary" onclick="printReport()">
+                            <i class="fas fa-print"></i> Cetak Laporan
+                        </button>
+                    </div>
+                    
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <h3>Pengeluaran per Kategori</h3>
+                            <div class="chart-container">
+                                <canvas id="expenseChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="report-card">
+                            <h3>Tren Pemasukan vs Pengeluaran</h3>
+                            <div class="chart-container">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goals Content -->
+                <div id="goalsContent" class="page-content">
+                    <div class="page-header">
+                        <h2>Tujuan Keuangan</h2>
+                        <button class="btn-primary" onclick="openAddGoalModal()">
+                            <i class="fas fa-plus"></i> Tambah Tujuan
+                        </button>
+                    </div>
+                    
+                    <div class="goals-grid">
+                        <div class="goal-card">
+                            <div class="goal-header">
+                                <h3>Liburan ke Bali</h3>
+                                <span class="goal-target">Rp 5.000.000</span>
+                            </div>
+                            <div class="goal-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 60%"></div>
+                                </div>
+                                <div class="progress-info">
+                                    <span>Rp 3.000.000 terkumpul</span>
+                                    <span>60%</span>
+                                </div>
+                            </div>
+                            <div class="goal-time">
+                                <i class="fas fa-calendar"></i>
+                                <span>Sisa 3 bulan</span>
+                            </div>
+                        </div>
+                        
+                        <div class="goal-card">
+                            <div class="goal-header">
+                                <h3>Laptop Baru</h3>
+                                <span class="goal-target">Rp 8.000.000</span>
+                            </div>
+                            <div class="goal-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 25%"></div>
+                                </div>
+                                <div class="progress-info">
+                                    <span>Rp 2.000.000 terkumpul</span>
+                                    <span>25%</span>
+                                </div>
+                            </div>
+                            <div class="goal-time">
+                                <i class="fas fa-calendar"></i>
+                                <span>Sisa 6 bulan</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Content -->
+                <div id="profileContent" class="page-content">
+                    <div class="page-header">
+                        <h2>Profil Pengguna</h2>
+                    </div>
+                    
+                    <div class="profile-container">
+                        <div class="profile-card">
+                            <div class="profile-avatar">
+                                <img src="assets/profil.jpeg" alt="Profile">
+                                <button class="btn-secondary" onclick="changeProfilePhoto()">Ubah Foto</button>
+                            </div>
+                            
+                            <div class="profile-info">
+                                <div class="info-group">
+                                    <label>Nama Lengkap</label>
+                                    <input type="text" value="Muhafiz Khairi" readonly>
+                                </div>
+                                <div class="info-group">
+                                    <label>Email</label>
+                                    <input type="email" value="muhafiz@example.com" readonly>
+                                </div>
+                                <div class="info-group">
+                                    <label>Tanggal Bergabung</label>
+                                    <input type="text" value="15 Januari 2024" readonly>
+                                </div>
+                            </div>
+                            
+                            <div class="profile-actions">
+                                <button class="btn-primary" onclick="openChangePasswordModal()">
+                                    Ubah Kata Sandi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Content -->
+                <div id="settingsContent" class="page-content">
+                    <div class="page-header">
+                        <h2>Pengaturan</h2>
+                    </div>
+                    
+                    <div class="settings-container">
+                        <div class="settings-section">
+                            <h3>Tampilan</h3>
+                            <div class="setting-item">
+                                <label>Mode Gelap</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="darkMode">
+                                    <span class="slider"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h3>Notifikasi</h3>
+                            <div class="setting-item">
+                                <label>Notifikasi Email</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="emailNotifications" checked>
+                                    <span class="slider"></span>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>Notifikasi Push</label>
+                                <div class="toggle-switch">
+                                    <input type="checkbox" id="pushNotifications" checked>
+                                    <span class="slider"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <h3>Bahasa</h3>
+                            <div class="setting-item">
+                                <label>Bahasa Aplikasi</label>
+                                <select class="language-select">
+                                    <option value="id" selected>Bahasa Indonesia</option>
+                                    <option value="en">English</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Simple JavaScript for Navigation -->
+    <script>
+        // Simple navigation function
+        function showPage(pageName) {
+            console.log('Navigating to:', pageName);
+            
+            // Hide all page contents
+            const contents = document.querySelectorAll('.page-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Show selected content
+            const targetContent = document.getElementById(pageName + 'Content');
+            if (targetContent) {
+                targetContent.classList.add('active');
+                console.log('Content shown:', pageName + 'Content');
+            } else {
+                console.error('Content not found:', pageName + 'Content');
+            }
+            
+            // Update page title
+            const pageTitle = document.getElementById('pageTitle');
+            if (pageTitle) {
+                const titles = {
+                    'dashboard': 'Dashboard',
+                    'transactions': 'Transaksi',
+                    'reports': 'Laporan',
+                    'goals': 'Tujuan Keuangan',
+                    'profile': 'Profil',
+                    'settings': 'Pengaturan'
+                };
+                pageTitle.textContent = titles[pageName] || pageName;
+            }
+            
+            // Update active nav link
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            const activeLink = document.querySelector(`[onclick="showPage('${pageName}')"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        }
+        
+        // Simple login function
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email && password) {
+                // Hide login page, show dashboard
+                document.getElementById('loginPage').classList.remove('active');
+                document.getElementById('dashboardPage').classList.add('active');
+                console.log('Login successful');
+            } else {
+                alert('Email dan kata sandi harus diisi!');
+            }
+        }
+        
+        // Simple register function
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                alert('Kata sandi tidak cocok!');
+                return;
+            }
+            
+            if (name && email && password) {
+                // Hide register page, show dashboard
+                document.getElementById('registerPage').classList.remove('active');
+                document.getElementById('dashboardPage').classList.add('active');
+                console.log('Registration successful');
+            } else {
+                alert('Semua field harus diisi!');
+            }
+        }
+        
+        // Other functions
+        function showLogin() {
+            document.getElementById('registerPage').classList.remove('active');
+            document.getElementById('loginPage').classList.add('active');
+        }
+        
+        function showRegister() {
+            document.getElementById('loginPage').classList.remove('active');
+            document.getElementById('registerPage').classList.add('active');
+        }
+        
+        function showForgotPassword() {
+            alert('Fitur lupa kata sandi akan segera tersedia!');
+        }
+        
+        function logout() {
+            document.getElementById('dashboardPage').classList.remove('active');
+            document.getElementById('loginPage').classList.add('active');
+            console.log('Logged out');
+        }
+        
+        function openAddTransactionModal() {
+            alert('Modal tambah transaksi akan segera tersedia!');
+        }
+        
+        function openAddGoalModal() {
+            alert('Modal tambah tujuan akan segera tersedia!');
+        }
+        
+        function openChangePasswordModal() {
+            alert('Modal ubah kata sandi akan segera tersedia!');
+        }
+        
+        function changeProfilePhoto() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // Update all profile images
+                        const profileImages = document.querySelectorAll('.profile-img, .profile-avatar img');
+                        profileImages.forEach(img => {
+                            img.src = e.target.result;
+                        });
+                        alert('Foto profil berhasil diubah!');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            
+            input.click();
+        }
+        
+        function editTransaction(id) {
+            alert('Edit transaksi ' + id + ' akan segera tersedia!');
+        }
+        
+        function deleteTransaction(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus transaksi ini?')) {
+                alert('Transaksi ' + id + ' berhasil dihapus!');
+            }
+        }
+        
+        function printReport() {
+            alert('Fitur cetak laporan akan segera tersedia!');
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Simple navigation app loaded');
+            
+            // Setup form handlers
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', handleLogin);
+            }
+            
+            const registerForm = document.getElementById('registerForm');
+            if (registerForm) {
+                registerForm.addEventListener('submit', handleRegister);
+            }
+        });
+    </script>
+</body>
+</html>

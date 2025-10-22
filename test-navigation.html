@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Navigation - Sistem Manajemen Keuangan Pribadi</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-btn { 
+            display: inline-block; 
+            margin: 10px; 
+            padding: 10px 20px; 
+            background: #667eea; 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 5px; 
+        }
+        .test-btn:hover { background: #764ba2; }
+        .debug { 
+            background: #f0f0f0; 
+            padding: 10px; 
+            margin: 10px 0; 
+            border-radius: 5px; 
+            font-family: monospace; 
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Navigation</h1>
+    <p>Klik tombol di bawah untuk test navigasi ke setiap halaman:</p>
+    
+    <div>
+        <a href="#" class="test-btn" onclick="testNavigation('dashboard')">Dashboard</a>
+        <a href="#" class="test-btn" onclick="testNavigation('transactions')">Transaksi</a>
+        <a href="#" class="test-btn" onclick="testNavigation('reports')">Laporan</a>
+        <a href="#" class="test-btn" onclick="testNavigation('goals')">Tujuan</a>
+        <a href="#" class="test-btn" onclick="testNavigation('profile')">Profil</a>
+        <a href="#" class="test-btn" onclick="testNavigation('settings')">Pengaturan</a>
+    </div>
+    
+    <div class="debug" id="debug-info">
+        Debug info akan muncul di sini...
+    </div>
+    
+    <script>
+        function testNavigation(pageName) {
+            const debugDiv = document.getElementById('debug-info');
+            debugDiv.innerHTML = `Testing navigation to: ${pageName}<br>`;
+            
+            // Test if showPage function exists
+            if (typeof showPage === 'function') {
+                debugDiv.innerHTML += 'showPage function found ✓<br>';
+                try {
+                    showPage(pageName);
+                    debugDiv.innerHTML += `showPage('${pageName}') called successfully ✓<br>`;
+                } catch (error) {
+                    debugDiv.innerHTML += `Error calling showPage: ${error.message}<br>`;
+                }
+            } else {
+                debugDiv.innerHTML += 'showPage function NOT found ✗<br>';
+            }
+            
+            // Test if content element exists
+            const contentElement = document.getElementById(pageName + 'Content');
+            if (contentElement) {
+                debugDiv.innerHTML += `${pageName}Content element found ✓<br>`;
+                debugDiv.innerHTML += `Element classes: ${contentElement.className}<br>`;
+            } else {
+                debugDiv.innerHTML += `${pageName}Content element NOT found ✗<br>`;
+            }
+        }
+        
+        // Load the main app script
+        const script = document.createElement('script');
+        script.src = 'js/app.js';
+        script.onload = function() {
+            document.getElementById('debug-info').innerHTML += 'App script loaded ✓<br>';
+        };
+        script.onerror = function() {
+            document.getElementById('debug-info').innerHTML += 'Failed to load app script ✗<br>';
+        };
+        document.head.appendChild(script);
+    </script>
+</body>
+</html>
