@@ -643,6 +643,21 @@
             if (registerForm) {
                 registerForm.addEventListener('submit', handleRegister);
             }
+
+            // Dark mode: set initial state and bind toggle
+            const darkModeToggle = document.getElementById('darkMode');
+            if (darkModeToggle) {
+                const isDark = localStorage.getItem('darkMode') === 'true';
+                if (isDark) {
+                    document.body.classList.add('dark-mode');
+                    darkModeToggle.checked = true;
+                }
+                darkModeToggle.addEventListener('change', function () {
+                    const enabled = darkModeToggle.checked;
+                    document.body.classList.toggle('dark-mode', enabled);
+                    localStorage.setItem('darkMode', enabled ? 'true' : 'false');
+                });
+            }
         });
     </script>
 </body>

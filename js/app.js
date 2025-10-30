@@ -32,22 +32,32 @@ let transactions = [
     }
 ];
 
-let goals = [
-    {
-        id: 1,
-        name: 'Liburan ke Bali',
-        target: 5000000,
-        current: 3000000,
-        deadline: '2024-04-15'
-    },
-    {
-        id: 2,
-        name: 'Laptop Baru',
-        target: 8000000,
-        current: 2000000,
-        deadline: '2024-07-15'
-    }
-];
+// Load goals from localStorage if available, otherwise use defaults
+let goals = (() => {
+    try {
+        const saved = localStorage.getItem('goals');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return parsed;
+        }
+    } catch (_) {}
+    return [
+        {
+            id: 1,
+            name: 'Liburan ke Bali',
+            target: 5000000,
+            current: 3000000,
+            deadline: '2024-04-15'
+        },
+        {
+            id: 2,
+            name: 'Laptop Baru',
+            target: 8000000,
+            current: 2000000,
+            deadline: '2024-07-15'
+        }
+    ];
+})();
 
 // Chart.js Configuration
 Chart.defaults.font.family = 'Poppins';
@@ -85,6 +95,9 @@ function initializeApp() {
     
     // Setup event listeners
     setupEventListeners();
+
+    // Ensure goals grid is rendered (replaces static HTML if any)
+    updateGoalsGrid();
 }
 
 function setupEventListeners() {
@@ -198,6 +211,11 @@ function showPage(pageName) {
             setTimeout(() => {
                 animateDashboardCharts();
             }, 300);
+        }
+
+        // Ensure goals grid is rendered when navigating to goals
+        if (pageName === 'goals') {
+            updateGoalsGrid();
         }
     } else {
         console.error('Content not found:', pageName + 'Content'); // Debug log
@@ -379,6 +397,7 @@ function handleAddGoal(e) {
     };
     
     goals.push(newGoal);
+    try { localStorage.setItem('goals', JSON.stringify(goals)); } catch (_) {}
     closeModal('addGoalModal');
     updateGoalsGrid();
     showNotification('Tujuan keuangan berhasil ditambahkan!', 'success');
@@ -414,9 +433,22 @@ function updateGoalsGrid() {
                 <i class="fas fa-calendar"></i>
                 <span>Sisa ${daysLeft} hari</span>
             </div>
+            <div class="goal-actions" style="margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end;">
+                <button class="btn-icon delete" title="Hapus Tujuan" onclick="deleteGoal(${goal.id})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
         `;
         goalsGrid.appendChild(goalCard);
     });
+}
+
+function deleteGoal(goalId) {
+    if (!confirm('Hapus tujuan ini? Tindakan ini tidak dapat dibatalkan.')) return;
+    goals = goals.filter(g => g.id !== goalId);
+    try { localStorage.setItem('goals', JSON.stringify(goals)); } catch (_) {}
+    updateGoalsGrid();
+    showNotification('Tujuan keuangan berhasil dihapus!', 'success');
 }
 
 // Chart Functions
@@ -543,7 +575,7 @@ function initializeCashFlowChart() {
                     cornerRadius: 8,
                     callbacks: {
                         label: function(context) {
-                            return context.dataset.label + ': Rp ' + (context.parsed.y / 1000000).toFixed(1) + 'M';
+                            return context.dataset.label + ': Rp ' + (context.parsed.y / 1000000).toFixed(1) + ' jt';
                         }
                     }
                 }
@@ -572,7 +604,7 @@ function initializeCashFlowChart() {
                             size: 11
                         },
                         callback: function(value) {
-                            return 'Rp ' + (value / 1000000).toFixed(0) + 'M';
+                            return 'Rp ' + (value / 1000000).toFixed(0) + ' jt';
                         }
                     }
                 }
@@ -712,7 +744,7 @@ function initializeTrendChart() {
                     cornerRadius: 8,
                     callbacks: {
                         label: function(context) {
-                            return context.dataset.label + ': Rp ' + (context.parsed.y / 1000000).toFixed(1) + 'M';
+                            return context.dataset.label + ': Rp ' + (context.parsed.y / 1000000).toFixed(1) + ' jt';
                         }
                     }
                 }
@@ -741,7 +773,7 @@ function initializeTrendChart() {
                             size: 11
                         },
                         callback: function(value) {
-                            return 'Rp ' + (value / 1000000).toFixed(0) + 'M';
+                            return 'Rp ' + (value / 1000000).toFixed(0) + ' jt';
                         }
                     }
                 }
