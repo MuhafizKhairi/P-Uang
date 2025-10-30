@@ -32,6 +32,11 @@ let transactions = [
     }
 ];
 
+// In-memory filter state for transactions page
+let transactionSearchQuery = '';
+let transactionFilterCategory = '';
+let transactionFilterDate = '';
+
 // Load goals from localStorage if available, otherwise use defaults
 let goals = (() => {
     try {
@@ -98,6 +103,9 @@ function initializeApp() {
 
     // Ensure goals grid is rendered (replaces static HTML if any)
     updateGoalsGrid();
+
+    // Ensure transactions table is rendered from state (replace static rows)
+    applyTransactionFilters();
 }
 
 function setupEventListeners() {
@@ -217,6 +225,11 @@ function showPage(pageName) {
         if (pageName === 'goals') {
             updateGoalsGrid();
         }
+
+        // Ensure transactions table is rendered when navigating to transactions
+        if (pageName === 'transactions') {
+            applyTransactionFilters();
+        }
     } else {
         console.error('Content not found:', pageName + 'Content'); // Debug log
     }
@@ -310,18 +323,19 @@ function handleAddTransaction(e) {
         return;
     }
     
+    const normalizedAmount = category === 'income' ? Math.abs(amount) : -Math.abs(amount);
     const newTransaction = {
         id: transactions.length + 1,
         date: date,
         category: category,
         description: note || 'Transaksi',
-        amount: amount,
-        type: amount > 0 ? 'income' : 'expense'
+        amount: normalizedAmount,
+        type: normalizedAmount > 0 ? 'income' : 'expense'
     };
     
     transactions.unshift(newTransaction);
     closeModal('addTransactionModal');
-    updateTransactionsTable();
+    applyTransactionFilters();
     updateDashboard();
     showNotification('Transaksi berhasil ditambahkan!', 'success');
 }
@@ -343,19 +357,21 @@ function editTransaction(id) {
 function deleteTransaction(id) {
     if (confirm('Apakah Anda yakin ingin menghapus transaksi ini?')) {
         transactions = transactions.filter(t => t.id !== id);
-        updateTransactionsTable();
+        applyTransactionFilters();
         updateDashboard();
         showNotification('Transaksi berhasil dihapus!', 'success');
     }
 }
 
-function updateTransactionsTable() {
+function updateTransactionsTable(list) {
     const tbody = document.querySelector('.transactions-table tbody');
     if (!tbody) return;
     
+    const data = Array.isArray(list) ? list : transactions;
+    
     tbody.innerHTML = '';
     
-    transactions.forEach(transaction => {
+    data.forEach(transaction => {
         const row = document.createElement('tr');
         row.innerHTML = `
             <td>${formatDate(transaction.date)}</td>
@@ -1016,30 +1032,41 @@ function getNotificationColor(type) {
 }
 
 // Search and Filter Functions
+function applyTransactionFilters() {
+    let result = [...transactions];
+    // Category
+    if (transactionFilterCategory) {
+        result = result.filter(t => String(t.category).toLowerCase() === String(transactionFilterCategory).toLowerCase());
+    }
+    // Date (YYYY-MM-DD)
+    if (transactionFilterDate) {
+        result = result.filter(t => t.date === transactionFilterDate);
+    }
+    // Search query
+    if (transactionSearchQuery) {
+        const q = transactionSearchQuery.toLowerCase();
+        result = result.filter(t =>
+            String(t.description || '').toLowerCase().includes(q) ||
+            String(t.category || '').toLowerCase().includes(q)
+        );
+    }
+    updateTransactionsTable(result);
+}
+
 function searchTransactions(query) {
-    const filteredTransactions = transactions.filter(transaction =>
-        transaction.description.toLowerCase().includes(query.toLowerCase()) ||
-        transaction.category.toLowerCase().includes(query.toLowerCase())
-    );
-    
-    // Update table with filtered results
-    updateTransactionsTable(filteredTransactions);
+    transactionSearchQuery = query || '';
+    applyTransactionFilters();
 }
 
 function filterTransactionsByCategory(category) {
-    const filteredTransactions = category ? 
-        transactions.filter(t => t.category === category) : 
-        transactions;
-    
-    updateTransactionsTable(filteredTransactions);
+    // empty string means all
+    transactionFilterCategory = category || '';
+    applyTransactionFilters();
 }
 
 function filterTransactionsByDate(date) {
-    const filteredTransactions = date ?
-        transactions.filter(t => t.date === date) :
-        transactions;
-    
-    updateTransactionsTable(filteredTransactions);
+    transactionFilterDate = date || '';
+    applyTransactionFilters();
 }
 
 // Initialize search functionality
@@ -1074,28 +1101,44 @@ function toggleMobileMenu() {
 
 // Add mobile menu button for small screens
 document.addEventListener('DOMContentLoaded', function() {
-    if (window.innerWidth <= 768) {
-        const topBar = document.querySelector('.top-bar');
-        if (topBar) {
-            const menuButton = document.createElement('button');
-            menuButton.innerHTML = '<i class="fas fa-bars"></i>';
-            menuButton.className = 'mobile-menu-btn';
-            menuButton.style.cssText = `
-                background: none;
-                border: none;
-                font-size: 20px;
-                color: #333;
-                cursor: pointer;
-                padding: 8px;
-                border-radius: 8px;
-                margin-right: 16px;
-            `;
-            menuButton.onclick = toggleMobileMenu;
-            
-            topBar.insertBefore(menuButton, topBar.firstChild);
-        }
-    }
+    ensureMobileMenuButton();
 });
+
+window.addEventListener('resize', function() {
+    ensureMobileMenuButton();
+});
+
+function ensureMobileMenuButton() {
+    const topBar = document.querySelector('.top-bar');
+    if (!topBar) return;
+
+    let btn = document.querySelector('.mobile-menu-btn');
+    const isMobile = window.innerWidth <= 768;
+
+    if (isMobile && !btn) {
+        btn = document.createElement('button');
+        btn.innerHTML = '<i class="fas fa-bars"></i>';
+        btn.className = 'mobile-menu-btn';
+        btn.style.cssText = `
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #333;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            margin-right: 16px;
+        `;
+        btn.onclick = toggleMobileMenu;
+        topBar.insertBefore(btn, topBar.firstChild);
+    }
+
+    if (!isMobile && btn) {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) sidebar.classList.remove('active');
+        btn.remove();
+    }
+}
 
 // Close mobile menu when clicking outside
 document.addEventListener('click', function(e) {
@@ -1106,7 +1149,7 @@ document.addEventListener('click', function(e) {
         sidebar && 
         sidebar.classList.contains('active') && 
         !sidebar.contains(e.target) && 
-        !menuButton.contains(e.target)) {
+        (!menuButton || !menuButton.contains(e.target))) {
         sidebar.classList.remove('active');
     }
 });
